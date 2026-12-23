@@ -1,26 +1,266 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --color-paper: #f6f4ee;
+  --color-surface: #ffffff;
+  --color-ink: #151515;
+  --color-ink-muted: #5b5953;
+  --color-line: #e3dfd3;
+  --color-primary: #2b2ad6;
+  --color-primary-dark: #1f1ea8;
+  --color-lime: #d9f24b;
+  --color-lime-dark: #8fa31e;
+  --color-success: #0e7a4a;
+  --color-warning: #b45309;
+  --color-danger: #c4320a;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Category tints */
+  --color-mint: #ddf3e4;
+  --color-butter: #fbeec1;
+  --color-blush: #f9dcd6;
+  --color-sky: #d8e8fa;
+  --color-lilac: #e6ddf9;
+  --color-peach: #fce3cc;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --font-display: var(--font-bricolage), "Trebuchet MS", "Segoe UI", sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --shadow-hard: 3px 3px 0 0 #151515;
+  --shadow-hard-lg: 5px 5px 0 0 #151515;
+  --shadow-hard-sm: 2px 2px 0 0 #151515;
+  --shadow-soft: 0 1px 2px rgba(21, 21, 21, 0.06);
+
+  --animate-pixel-pulse: pixel-pulse 1.1s ease-in-out infinite;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-slide-up: slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes pixel-pulse {
+    0%,
+    100% {
+      opacity: 0.2;
+      transform: scale(0.9);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: var(--color-lime);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  img {
+    max-width: 100%;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .display-1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    font-size: clamp(2.5rem, 5.2vw, 4.25rem);
+  }
+
+  .display-2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+    font-size: clamp(1.875rem, 3.2vw, 2.75rem);
+  }
+
+  .display-3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+  }
+
+  .container-page {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  .pixel-grid {
+    background-image:
+      linear-gradient(to right, rgba(21, 21, 21, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(21, 21, 21, 0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .pixel-grid-dark {
+    background-image:
+      linear-gradient(to right, rgba(246, 244, 238, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(246, 244, 238, 0.07) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .card-base {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .card-interactive {
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .card-interactive:hover {
+    transform: translate(-2px, -2px);
+    border-color: var(--color-ink);
+    box-shadow: var(--shadow-hard);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .prose-pixel {
+    max-width: 65ch;
+    line-height: 1.75;
+    color: var(--color-ink);
+  }
+
+  .prose-pixel h2 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .prose-pixel h3 {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .prose-pixel p {
+    margin-bottom: 1rem;
+    color: var(--color-ink-muted);
+  }
+
+  .prose-pixel ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin-bottom: 1rem;
+    color: var(--color-ink-muted);
+  }
+
+  .prose-pixel li {
+    margin-bottom: 0.35rem;
+  }
+
+  .prose-pixel a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .prose-pixel strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(21, 21, 21, 0.25) transparent;
+  }
+}
+
+/* Sonner toast styling to match the editorial spec-sheet look */
+[data-sonner-toaster] [data-sonner-toast] {
+  font-family: var(--font-sans);
+  border-radius: 12px !important;
+  border: 1px solid var(--color-ink) !important;
+  box-shadow: var(--shadow-hard) !important;
 }
