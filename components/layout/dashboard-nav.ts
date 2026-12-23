@@ -120,6 +120,10 @@ export const DASHBOARD_NAV: Record<Role, DashboardNavSection[]> = {
         { href: "/dashboard/admin/categories", label: "Categories", icon: Tags },
       ],
     },
+    {
+      label: "Account",
+      items: [{ href: "/dashboard/admin/profile", label: "Profile", icon: UserRound }],
+    },
   ],
 };
 
