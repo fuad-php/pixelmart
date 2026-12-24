@@ -24,6 +24,7 @@ import {
 import type { Order, Payment, PaymentVerifyResult } from "@/lib/types";
 import { ApiError, api } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
+import { useCartStore } from "@/lib/cart-store";
 import { formatDate, formatDateTime, formatUsd } from "@/lib/format";
 import { cn, getErrorMessage, sleep } from "@/lib/utils";
 import { DownloadButton } from "@/components/products/download-button";
@@ -125,6 +126,7 @@ function PaymentSuccessContent() {
   const [attempt, setAttempt] = useState(0);
   const [reloadKey, setReloadKey] = useState(0);
   const activeRun = useRef(0);
+  const removeMany = useCartStore((state) => state.removeMany);
 
   const currentPath = useMemo(() => {
     const qs = searchParams.toString();
@@ -157,6 +159,7 @@ function PaymentSuccessContent() {
         if (activeRun.current !== run) return;
         const finalStatus = result?.status || "pending";
         setOrder(result?.order ?? null);
+        setPayment(result?.payment ?? null);
         if (finalStatus === "paid") setPhase("paid");
         else if (finalStatus === "failed") setPhase("failed");
         else if (finalStatus === "cancelled") setPhase("cancelled");
@@ -196,6 +199,12 @@ function PaymentSuccessContent() {
     if (!isBuyer) return; // sellers/admins see the role notice instead
     void load();
   }, [isPending, user, isBuyer, sessionId, orderId, load, reloadKey]);
+
+  // Payment is confirmed: now it is safe to remove the purchased items from the cart.
+  useEffect(() => {
+    if (phase !== "paid" || !order?.items?.length) return;
+    removeMany(order.items.map((item) => item.productId));
+  }, [phase, order, removeMany]);
 
   if (isPending) return <PageSkeleton />;
 

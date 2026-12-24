@@ -465,6 +465,7 @@ export interface CheckoutResult {
 export interface PaymentVerifyResult {
   status: string;
   order: Order;
+  payment?: Payment | null;
 }
 
 export interface DownloadResult {

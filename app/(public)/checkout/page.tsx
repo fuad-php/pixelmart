@@ -89,7 +89,6 @@ export default function CheckoutPage() {
   const items = useCartStore((state) => state.items);
   const hydrated = useCartStore((state) => state.hydrated);
   const removeItem = useCartStore((state) => state.removeItem);
-  const removeMany = useCartStore((state) => state.removeMany);
 
   const [couponInput, setCouponInput] = useState("");
   const [couponError, setCouponError] = useState("");
@@ -163,8 +162,8 @@ export default function CheckoutPage() {
         productIds,
         couponCode: activeCoupon?.code ?? null,
       });
-      // The order now exists on the server, so the purchased items can leave the cart.
-      removeMany(productIds);
+      // Keep cart items until payment is confirmed (the success page clears them).
+      // That way cancelling or failing at Stripe leaves the cart intact.
       if (data.free) {
         router.push(`/payment/success?order_id=${encodeURIComponent(data.orderId)}`);
         return;

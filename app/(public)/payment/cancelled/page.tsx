@@ -19,6 +19,7 @@ function PaymentCancelledContent() {
 
   const [cancelling, setCancelling] = useState(Boolean(sessionId));
   const [orderNumber, setOrderNumber] = useState("");
+  const [cancelError, setCancelError] = useState(false);
   const requested = useRef(false);
 
   // Tell the API the hosted checkout was abandoned so the pending order is closed.
@@ -36,15 +37,19 @@ function PaymentCancelledContent() {
       .then(({ data }) => {
         if (!active) return;
         setOrderNumber(data.order?.orderNumber || "");
-        if (data.status === "paid") {
+        // Paid, or an async payment still settling — track it on the success page instead.
+        if (data.status === "paid" || data.status === "pending") {
           router.replace(`/payment/success?session_id=${encodeURIComponent(sessionId)}`);
           return;
         }
         setCancelling(false);
       })
       .catch(() => {
-        // Even if the API call fails the buyer simply sees the cancelled state.
-        if (active) setCancelling(false);
+        // The API could not confirm the cancellation (network/rate limit); warn the buyer
+        // instead of claiming no charge was made.
+        if (!active) return;
+        setCancelError(true);
+        setCancelling(false);
       });
     return () => {
       active = false;
@@ -78,6 +83,15 @@ function PaymentCancelledContent() {
             <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-ink/15 bg-paper px-3 py-1 font-mono text-xs font-semibold text-ink">
               <ReceiptText className="h-3.5 w-3.5" aria-hidden="true" />
               Order {orderNumber} · cancelled
+            </p>
+          ) : null}
+          {cancelError ? (
+            <p
+              role="alert"
+              className="mx-auto mt-4 max-w-[46ch] rounded-xl border border-warning/30 bg-warning/10 px-3.5 py-3 text-sm leading-relaxed text-ink"
+            >
+              We couldn&apos;t confirm this cancellation with the server just now. If you entered payment details on
+              Stripe, check your purchases before trying again.
             </p>
           ) : null}
 
